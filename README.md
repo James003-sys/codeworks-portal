@@ -1,175 +1,91 @@
-# Codeworks Academy — Nakuru Regional Hub
-## Partner School & Web Development Education Management Platform
+# Codeworks portal
 
-A multi-role school and coding education delivery portal built for managing coding tutors deployed across partner secondary schools in Nakuru County, Kenya. Built in alignment with the Kenyan Competency-Based Curriculum (CBC) framework with a dedicated focus on **Web Development** (HTML5, modern CSS layouts, and JavaScript DOM scripting).
+School coding education management with a React/TypeScript frontend and a NestJS/PostgreSQL backend.
 
----
+## Repository layout
 
-## Architecture & Technical Overview
+- `frontend/`: public website, unified login and role workspaces.
+- `backend/`: authenticated APIs, Prisma schema and integration checks.
+- `docs/`: setup, validation and current limitations.
 
-The application is structured as a production-quality single-page application using modern React and TypeScript best practices:
+The original repository kept the frontend at the root. Run frontend commands from `frontend/` now.
 
-- **Component Design System**: Reusable, accessible UI components in `src/components/ui/` (`Button`, `DataTable`, `Dialog`, `StatCard`, `ChartCard`, `Badge`, `FormField`, `Select`, `Input`, `Textarea`, etc.) styled with a custom Forest Green design palette (`#174C3C`).
-- **Feature-Driven Architecture**: Separation by domain boundaries (`src/features/admin/`, `src/features/tutor/`, `src/features/student/`), keeping business logic cohesive and decoupled.
-- **Role-Based Navigation & Access**: Dedicated workspaces for **Admin**, **Tutor**, and **Student** roles with distinct navigation hierarchies, protected views, and context-aware headers.
-- **Strict Typing**: Comprehensive domain interfaces in `src/types/index.ts` covering schools, tutors, students, lesson schedules, lesson reports, rubrics, submissions, and code reviews.
-- **State Management & Data Persistence**: Centralized application context (`src/context/AppContext.tsx`) managing relational state with automatic browser `localStorage` persistence and quick persona toggling for testing.
-- **Backend-Agnostic Service Layer**: Abstracted asynchronous API client (`src/services/apiClient.ts`) designed for seamless drop-in connection to a backend API (Express, NestJS, Django, or FastAPI) with PostgreSQL.
+## Current features
 
----
+- Platform admin, school admin, tutor and student workspaces with server-side permissions.
+- School/tutor management and individual or CSV/XLSX student onboarding with preview and confirmation.
+- Scheduling, actual lesson start/finish tracking, report revision and approval.
+- Lesson access codes, per-student failed-attempt lockouts and tutor-selected lesson activities. Joining does not mark attendance.
+- Immutable project attempts, responsible-tutor reviews, quizzes and student performance from saved records.
+- Student coding drafts, notifications and account settings.
+- Public website with an isolated coding example and a downloadable enquiry draft.
 
-## Partner Schools & Curriculum Scope
+## Local setup
 
-The platform is localized for **Nakuru County, Kenya** under the **Kenyan CBC (Competency-Based Curriculum)**:
+Use Node.js 22.12+ and PostgreSQL. Install dependencies with the committed lockfiles:
 
-- **Partner Secondary Schools**:
-  - **Nakuru High School** (Lanet Road, Nakuru) — 24 enrolled students
-  - **Moi High School Kabarak** (Nakuru-Eldama Ravine Highway) — 18 enrolled students
-  - **Menengai High School** (Kenyatta Avenue, Nakuru) — 16 enrolled students
-  - **Greensteds International School** (Marula Lane, Nakuru) — 14 enrolled students
-- **Education Level**: Junior Secondary (Grade 7–9) and Senior Secondary (Grade 10–12).
-- **Academic Term**: Term 3 2026 (CBC Academic Calendar).
-- **Curriculum Focus**: **Web Development**:
-  - HTML5 semantic markup & accessibility standards
-  - Responsive layout engineering (CSS Grid & Flexbox)
-  - JavaScript DOM manipulation, event dispatching, and dynamic UI updates
-  - Hands-on practical milestone projects (e.g., *Nakuru County Eco-Tourism Guide*, *Menengai Agri-Trade Web Directory*)
-
----
-
-## User Roles & Key Capabilities
-
-### 1. Admin Workspace (`Faith Muthoni`)
-- **Executive Operations Dashboard**: Cross-school metrics, weekly lesson volume, tutor ratings, and urgent conflict alerts.
-- **Faculty Management**: Tutor directory, school assignments, contact records, and instructor onboarding modal.
-- **Partner School Directory**: Campus lab capacity tracking, principal/ICT coordinator contacts, and new school registration.
-- **Student Roster**: Filterable roster across Nakuru schools and CBC grades, attendance indicators, and enrollment workflows.
-- **Master Timetable & Scheduling**: Weekly session calendar with automated conflict prevention (detects tutor or school double-bookings).
-- **Academic Performance & Competency**: County-wide averages across coding proficiency, problem solving, code quality, and collaboration.
-- **Post-Lesson Compliance Reports**: Review and approval workflow for tutor field reports with CSV data export.
-
-### 2. Tutor Workspace (`Dennis Kiprono`)
-- **Instructor Dashboard**: Upcoming teaching sessions, pending student code submissions, and class feedback summary.
-- **Assigned School Hubs**: Details on assigned institutions, lab venues (e.g., *Lanet Computer Lab 2*), and student counts.
-- **Class Schedules**: Personal teaching timetable with session launch shortcuts.
-- **Post-Lesson Field Reports**: Comprehensive reporting modal capturing topics covered, CBC competencies, attendance registers, and student formative ratings.
-- **Code Review & Grading Workbench**: Side-by-side source code inspector with syntax formatting, 4-pillar rubric criteria scoring (25 points each = 100 max), qualitative feedback, and revision requests.
-- **Institutional Ratings**: Verified feedback from school administrations and students.
-
-### 3. Student Workspace (`Kevin Ochieng`)
-- **Student Learning Dashboard**: Progress tracking across Web Development modules, attendance rate, and instructor feedback.
-- **Class Timetable**: Schedule of upcoming coding sessions and lab locations at their school.
-- **Milestone Project Submissions**: Assignment briefs, rubric breakdown, and code submission editor with live preview links.
-- **Instructor Code Reviews**: Rubric score cards, tutor commendations, targeted improvement suggestions, and inspected code with inline annotations.
-- **Academic Profile**: Enrolled course details, CBC grade, and guardian contact records.
-
----
-
-## Technology Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Framework** | React 19 (`react`, `react-dom`) |
-| **Language** | TypeScript (Strict Mode) |
-| **Build Tool** | Vite 8 |
-| **Routing** | React Router 7 (`react-router-dom`) |
-| **Styling** | Tailwind CSS with customized typography & tokens |
-| **Icons** | Lucide React |
-| **Visualizations** | Recharts (Area charts, Bar charts, Radar competency charts) |
-| **Forms & Validation** | React Hook Form & Zod |
-
----
-
-## Directory Structure
-
-```text
-src/
-├── components/
-│   ├── layout/
-│   │   ├── AppShell.tsx            # Main shell with responsive sidebar and topbar
-│   │   ├── Sidebar.tsx             # Role-specific navigation links
-│   │   ├── Topbar.tsx              # Quick actions, notifications, and profile menu
-│   │   └── NotificationPanel.tsx   # Dropdown notification center
-│   └── ui/
-│       ├── Avatar.tsx              # Accessible avatar with fallback initials
-│       ├── Badge.tsx               # Semantic color badges and status chips
-│       ├── Button.tsx              # Button with variants, loading spinners, and icons
-│       ├── ChartCard.tsx           # Accessible Recharts container
-│       ├── ConfirmDialog.tsx       # Action confirmation modal
-│       ├── DataTable.tsx           # Responsive table with interactive rows
-│       ├── Dialog.tsx              # Accessible modal with keyboard trap
-│       ├── EmptyState.tsx          # Zero-data state placeholder
-│       ├── FilterBar.tsx           # Multi-criteria filter container
-│       ├── FormField.tsx           # Form input wrapper with labels and hints
-│       ├── Input.tsx               # Styled input with prefix/suffix icons
-│       ├── LoadingSkeleton.tsx     # Skeleton pulses for loading states
-│       ├── PageHeader.tsx          # Standardized header with title and actions
-│       ├── Pagination.tsx          # Numerical pagination controls
-│       ├── SearchBar.tsx           # Search input with clear trigger
-│       ├── Select.tsx              # Form select dropdown
-│       ├── StatCard.tsx            # KPI metric cards with trend indicators
-│       └── Textarea.tsx            # Multiline text input
-├── context/
-│   └── AppContext.tsx              # Application state store & role switching
-├── features/
-│   ├── admin/                      # Admin workspace feature modules
-│   ├── tutor/                      # Tutor workspace feature modules
-│   └── student/                    # Student workspace feature modules
-├── lib/
-│   └── utils.ts                    # Utility functions (cn class merger, date formatting)
-├── mocks/
-│   └── data.ts                     # Localized relational seed dataset
-├── routes/
-│   └── index.tsx                   # Centralized application routing table
-├── services/
-│   └── apiClient.ts                # Asynchronous API service layer
-├── types/
-│   └── index.ts                    # Strict TypeScript domain interfaces
-├── App.tsx                         # Root app component
-├── index.css                       # Design tokens and theme styling
-└── main.tsx                        # React application entry point
+```powershell
+cd backend
+npm ci
+Copy-Item .env.example .env
 ```
 
----
+Edit the ignored `backend/.env` with your own PostgreSQL connection and a random JWT secret. Generate a secret locally with:
 
-## Getting Started
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
 
-### Prerequisites
+Keep secrets private. `JWT_SECRET` is mandatory and must contain at least 32 characters. An independent `LESSON_CODE_SECRET` is optional; otherwise lesson-code encryption uses `JWT_SECRET`. Keep that key stable while lessons are running.
 
-- **Node.js**: v18.0.0 or higher (v20+ recommended)
-- **npm**: v9.0.0 or higher
+Create the PostgreSQL database referenced by `DATABASE_URL`, then:
 
-### Installation & Execution
+```powershell
+npm run db:generate
+npm run db:push
+npm run build
+npm run start:prod
+```
 
-1. Navigate to the project directory:
-   ```bash
-   cd "New folder"
-   ```
+The API runs on port **3001** under `/api`. In a second terminal:
 
-2. Install dependencies:
-   ```bash
-   npm install --legacy-peer-deps
-   ```
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
 
-3. Start the local development server:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open `http://127.0.0.1:5173`. The Vite development server proxies `/api` to the backend. `npm run build` creates the frontend production bundle; production hosting must route `/api` to the backend and support client-side routes.
 
-4. Run production build and type checking:
-   ```bash
-   npm run build
-   ```
+## First platform administrator
 
----
+There are no built-in credentials or demo accounts. On a new database, privately set `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` in `backend/.env`, then run:
 
-## Test Accounts
+```powershell
+cd backend
+npm run admin:create
+```
 
-Testing between roles can be done via the user profile dropdown in the top-right navigation bar:
+Use a password of at least 10 characters and at most 72 UTF-8 bytes. The script refuses to run when a platform administrator already exists, hashes the password and requires a password change at first sign-in. Remove `INITIAL_ADMIN_PASSWORD` from `.env` afterward. Do not run the script to modify an existing installation.
 
-| Role | Name | Email | Organization / School |
-| :--- | :--- | :--- | :--- |
-| **Admin** | **Faith Muthoni** | `faith.muthoni@codeworks.co.ke` | Codeworks Kenya (Nakuru Regional Hub) |
-| **Tutor** | **Dennis Kiprono** | `dennis.kiprono@codeworks.co.ke` | Codeworks Faculty (Lead Web Development Tutor) |
-| **Student** | **Kevin Ochieng** | `kevin.ochieng@nakuruhigh.ac.ke` | Nakuru High School (Grade 10 Senior Secondary) |
+## Database changes
+
+The Prisma schema is the source of truth. This development project currently uses `db push`; it does not contain a versioned migration history. Back up an existing database and review the schema difference before applying it. Do not use reset or data-loss flags. Establish reviewed migrations before production deployment.
+
+Session fields preserve old lesson history. Lessons created through the API require start and finish confirmation. Existing unreported upcoming lessons from an older installation can be reviewed for session tracking when upgrading; the ZIP installation's one-time data adjustment is not automatically applied to other databases.
+
+## Verification
+
+See [testing](docs/testing.md). Both applications must build independently. Integration checks require a separate disposable database, generate temporary accounts and clean up their fixtures. Never point them at a live database.
+
+## Current limitations
+
+- Parent workspace and Faculty Ratings remain unfinished.
+- Public contact details are placeholders; enquiry drafts download locally and are not sent.
+- Python and robotics are advertised programs; the browser sandbox executes HTML/CSS/JavaScript only.
+- Password recovery is administrator-assisted; no email reset service is implemented.
+- Reminders and live lesson views poll while the portal is open; there is no video classroom or background push service.
+- A shared lesson code controls access but does not prove physical attendance. Tutors confirm attendance and administrators approve reports.
+- Some retired prototype components remain in the source tree; operational routes are defined in `frontend/src/routes/index.tsx`.
+
+Local environment files, database contents, generated clients, dependencies, build outputs and local PDF guides are not part of this repository.

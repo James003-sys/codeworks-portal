@@ -1,0 +1,1 @@
+const {spawnSync}=require('node:child_process'),path=require('node:path');for(const file of ["verify-student-render.cjs","verify-session-render.cjs","verify-student-lesson-render.cjs","verify-public-redesign.cjs","verify-login-redesign.cjs"]){const r=spawnSync(process.execPath,[path.join(__dirname,file)],{stdio:'inherit'});if(r.status!==0)process.exit(r.status||1);}

@@ -1,0 +1,1 @@
+export function jwtSecret():string {const value=process.env.JWT_SECRET;if(!value||value.length<32||/^(replace|change|your[-_])/i.test(value))throw new Error('Set JWT_SECRET to an independently generated secret of at least 32 characters.');return value;}

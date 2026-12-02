@@ -1,0 +1,13 @@
+import type {User, School, Tutor, Student, LessonSchedule, LessonReport, PerformanceRecord, TutorRating, Project, ProjectSubmission, AppNotification, ActivityLog} from '../types';
+export const mockUsers: User[] = [];
+export const mockSchools: School[] = [];
+export const mockTutors: Tutor[] = [];
+export const mockStudents: Student[] = [];
+export const mockSchedules: LessonSchedule[] = [];
+export const mockLessonReports: LessonReport[] = [];
+export const mockPerformanceRecords: PerformanceRecord[] = [];
+export const mockTutorRatings: TutorRating[] = [];
+export const mockProjects: Project[] = [];
+export const mockProjectSubmissions: ProjectSubmission[] = [];
+export const mockNotifications: AppNotification[] = [];
+export const mockActivityLogs: ActivityLog[] = [];

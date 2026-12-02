@@ -1,0 +1,669 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────────
+
+enum Role {
+  SCHOOL_ADMIN
+  ADMIN
+  TUTOR
+  STUDENT
+  PARENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum PerformanceTier {
+  NO_QUIZ_YET
+  BELOW
+  APPROACHING
+  MEETS
+  EXCEEDS
+}
+
+enum ProjectCategory {
+  ALL
+  WEBSITES
+  PHONE_APPS
+  ROBOTICS
+  AI
+}
+
+enum SchoolStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum GradeLevel {
+  GRADE_6
+  GRADE_7
+  GRADE_8
+  GRADE_9
+  GRADE_10
+  GRADE_11
+  GRADE_12
+}
+
+enum TutorStatus {
+  ACTIVE
+  ON_LEAVE
+  INACTIVE
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  GRADUATED
+  PAUSED
+  WITHDRAWN
+}
+
+enum LessonStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  NEEDS_REVISION
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum FeedbackCategory {
+  PUNCTUALITY
+  CLARITY
+  STUDENT_ENGAGEMENT
+  TECHNICAL_DEPTH
+  CLASSROOM_MANAGEMENT
+}
+
+enum RatingSource {
+  SCHOOL_ADMIN
+  STUDENT
+  LEAD_TUTOR
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  REVIEWED
+  IN_PROGRESS
+  NOT_STARTED
+  COMPLETED
+}
+
+enum ReviewStatus {
+  APPROVED
+  CHANGES_REQUESTED
+}
+
+enum NotificationType {
+  SCHEDULE
+  SUBMISSION
+  REPORT
+  SYSTEM
+  REVIEW
+}
+
+// ─── Models ─────────────────────────────────────────────────────────────────────
+
+model User {
+  managedSchoolId String?
+  managedSchool School? @relation("SchoolAdministrators",fields:[managedSchoolId],references:[id],onDelete:Restrict)
+  sandboxDrafts SandboxDraft[]
+  notificationReads NotificationRead[]
+  id        String   @id @default(uuid())
+  name      String
+  email     String?  @unique
+  password  String
+  role      Role     @default(TUTOR)
+  isActive  Boolean  @default(true)
+  sessionVersion Int @default(0)
+  mustChangePassword Boolean @default(false)
+  avatarUrl String?
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tutor         Tutor?
+  student       Student?
+  activityLogs  ActivityLog[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model School {
+  administrators User[] @relation("SchoolAdministrators")
+  quizzes Quiz[]
+  id                    String       @id @default(uuid())
+  name                  String
+  code                  String       @unique
+  logoUrl               String?
+  address               String
+  contactPerson         String
+  contactEmail          String
+  contactPhone          String
+  gradesOffered         GradeLevel[] @default([GRADE_9, GRADE_10])
+  activeStatus          SchoolStatus @default(ACTIVE)
+  totalStudents         Int          @default(0)
+  rating                Float        @default(0.0)
+  completedLessonsCount Int          @default(0)
+  totalLessonsCount     Int          @default(0)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  assignedProjects   Project[] @relation("ProjectSchool")
+  classes            Class[]
+  tutorAssignments   TutorSchoolAssignment[]
+  students           Student[]
+  lessonSchedules    LessonSchedule[]
+  lessonReports      LessonReport[]
+  performanceRecords PerformanceRecord[]
+  tutorRatings       TutorRating[]
+  projectSubmissions ProjectSubmission[]
+
+  @@map("schools")
+}
+
+model Class {
+  id               String   @id @default(uuid())
+  schoolId         String
+  school           School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  className        String
+  courseName       String
+  enrolledCount    Int      @default(0)
+  completedLessons Int      @default(0)
+  totalLessons     Int      @default(0)
+  averageScore     Float    @default(0.0)
+  registrationCode String   @unique @default(uuid())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  students         Student[]
+  homeAssignments  HomeProjectAssignment[]
+  lessonSchedules  LessonSchedule[]
+
+  @@map("classes")
+}
+
+model Tutor {
+  quizzes Quiz[]
+  id                    String      @id @default(uuid())
+  userId                String      @unique
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio                   String      @default("")
+  specialties           String[]
+  status                TutorStatus @default(ACTIVE)
+  rating                Float       @default(0.0)
+  overallRating         Float       @default(0.0)
+  totalLessonsDelivered Int         @default(0)
+  hireDate              DateTime    @default(now())
+
+  assignedProjects  Project[] @relation("ProjectReviewer")
+  schoolAssignments TutorSchoolAssignment[]
+  lessonSchedules   LessonSchedule[]
+  lessonReports     LessonReport[]
+  codeReviews       CodeReview[]
+  tutorRatings      TutorRating[]
+  students          Student[]          @relation("PrimaryTutor")
+
+  @@map("tutors")
+}
+
+model TutorSchoolAssignment {
+  id           String           @id @default(uuid())
+  tutorId      String
+  tutor        Tutor            @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  schoolId     String
+  school       School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  grades       GradeLevel[]     @default([GRADE_9, GRADE_10])
+  subjectFocus String[]         @default(["Web Development", "Robotics"])
+  assignedDate DateTime         @default(now())
+  status       AssignmentStatus @default(ACTIVE)
+
+  @@unique([tutorId, schoolId])
+  @@map("tutor_school_assignments")
+}
+
+model Student {
+ lessonAccess LessonAccess[]
+  quizAttempts QuizAttempt[]
+  id                     String           @id @default(uuid())
+  userId                 String?          @unique
+  user                   User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  schoolId               String
+  school                 School           @relation(fields: [schoolId], references: [id])
+  classId                String?
+  class                  Class?           @relation(fields: [classId], references: [id])
+  name                   String           @default("")
+  gender                 Gender?
+  username               String           @unique @default(uuid())
+  admissionNumber        String?
+  grade                  GradeLevel       @default(GRADE_10)
+  performanceRating      PerformanceTier  @default(NO_QUIZ_YET)
+  lastSeen               DateTime         @default(now())
+  guardianName           String           @default("")
+  guardianEmail          String           @default("")
+  guardianPhone          String           @default("")
+  parentStatus           String           @default("Active")
+  enrollmentStatus       EnrollmentStatus @default(ACTIVE)
+  enrollmentDate         DateTime         @default(now())
+  currentCourse          String           @default("Web Development")
+  attendanceRate         Float            @default(0)
+  overallProgress        Float            @default(0)
+  completedProjectsCount Int              @default(0)
+  primaryTutorId         String?
+  primaryTutor           Tutor?           @relation("PrimaryTutor", fields: [primaryTutorId], references: [id])
+  createdAt              DateTime         @default(now())
+
+  attendanceRecords  AttendanceRecord[]
+  lessonPerformances StudentLessonPerformance[]
+  performanceRecords PerformanceRecord[]
+  projectSubmissions ProjectSubmission[]
+  projects           Project[]
+  homeAssignments    HomeProjectAssignment[]
+
+  @@unique([schoolId, admissionNumber])
+  @@map("students")
+}
+
+model LessonSchedule {
+ accessCodeCipher String?
+ selectedProjectIds String[] @default([])
+ selectedQuizIds String[] @default([])
+ accessRecords LessonAccess[]
+  actualStartedAt DateTime?
+  actualEndedAt DateTime?
+  sessionRequired Boolean @default(false)
+  learningObjectives String[] @default([])
+  id                   String       @id @default(uuid())
+  title                String
+  schoolId             String
+  school               School       @relation(fields: [schoolId], references: [id])
+  classId              String?
+  class                Class?       @relation(fields: [classId], references: [id])
+  tutorId              String
+  tutor                Tutor        @relation(fields: [tutorId], references: [id])
+  grade                GradeLevel   @default(GRADE_10)
+  date                 DateTime
+  startTime            String
+  endTime              String
+  location             String
+  status               LessonStatus @default(SCHEDULED)
+  curriculumTopic      String
+  expectedStudentCount Int          @default(0)
+  hasReportSubmitted   Boolean      @default(false)
+  notes                String?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  lessonReport LessonReport?
+
+  @@map("lesson_schedules")
+}
+
+model LessonReport {
+  id                 String       @id @default(uuid())
+  lessonId           String       @unique
+  lesson             LessonSchedule @relation(fields: [lessonId], references: [id])
+  schoolId           String
+  school             School       @relation(fields: [schoolId], references: [id])
+  tutorId            String
+  tutor              Tutor        @relation(fields: [tutorId], references: [id])
+  grade              GradeLevel   @default(GRADE_10)
+  date               DateTime
+  submittedAt        DateTime     @default(now())
+  status             ReportStatus @default(SUBMITTED)
+  lessonTopic        String
+  learningObjectives String[]
+  topicsCovered      String
+  generalNotes       String       @default("")
+  nextSteps          String       @default("")
+  challenges         String       @default("")
+  reviewNotes        String       @default("")
+  reviewedAt         DateTime?
+  reviewedById       String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  attendanceRecords   AttendanceRecord[]
+  studentPerformances StudentLessonPerformance[]
+
+  @@map("lesson_reports")
+}
+
+model AttendanceRecord {
+  id             String           @id @default(uuid())
+  lessonReportId String
+  lessonReport   LessonReport     @relation(fields: [lessonReportId], references: [id], onDelete: Cascade)
+  studentId      String
+  student        Student          @relation(fields: [studentId], references: [id])
+  status         AttendanceStatus
+  notes          String?
+
+  @@unique([lessonReportId, studentId])
+  @@map("attendance_records")
+}
+
+model StudentLessonPerformance {
+  id                 String       @id @default(uuid())
+  lessonReportId     String
+  lessonReport       LessonReport @relation(fields: [lessonReportId], references: [id], onDelete: Cascade)
+  studentId          String
+  student            Student      @relation(fields: [studentId], references: [id])
+  understandingLevel Int
+  engagementLevel    Int
+  strengths          String       @default("")
+  improvementAreas   String       @default("")
+
+  @@unique([lessonReportId, studentId])
+  @@map("student_lesson_performances")
+}
+
+model PerformanceRecord {
+  id                  String     @id @default(uuid())
+  studentId           String
+  student             Student    @relation(fields: [studentId], references: [id])
+  schoolId            String
+  school              School     @relation(fields: [schoolId], references: [id])
+  grade               GradeLevel @default(GRADE_10)
+  period              String
+  codingProficiency   Float      @default(0)
+  problemSolvingScore Float      @default(0)
+  collaborationScore  Float      @default(0)
+  codeQualityScore    Float      @default(0)
+  attendanceRate      Float      @default(0)
+  overallScore        Float      @default(0)
+  tutorFeedback       String     @default("")
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@map("performance_records")
+}
+
+model TutorRating {
+  id               String           @id @default(uuid())
+  tutorId          String
+  tutor            Tutor            @relation(fields: [tutorId], references: [id])
+  schoolId         String
+  school           School           @relation(fields: [schoolId], references: [id])
+  ratingScore      Int
+  feedbackCategory FeedbackCategory
+  comment          String
+  source           RatingSource
+  createdAt        DateTime         @default(now())
+
+  @@map("tutor_ratings")
+}
+
+model Project {
+  isHomework Boolean @default(false)
+  schoolId     String?
+  school       School? @relation("ProjectSchool",fields:[schoolId],references:[id],onDelete:Restrict)
+  reviewTutorId String?
+  reviewTutor  Tutor? @relation("ProjectReviewer",fields:[reviewTutorId],references:[id],onDelete:Restrict)
+  createdById  String?
+  archived     Boolean @default(false)
+  id           String          @id @default(uuid())
+  studentId    String?
+  student      Student?        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  title        String
+  description  String          @default("")
+  grade        GradeLevel      @default(GRADE_10)
+  category     ProjectCategory @default(WEBSITES)
+  course       String          @default("Web Development")
+  topic        String          @default("General")
+  difficulty   Difficulty      @default(BEGINNER)
+  status       SubmissionStatus @default(IN_PROGRESS)
+  codeHtml     String @default("")
+  codeCss      String @default("")
+  codeJs       String @default("")
+  assignedDate DateTime        @default(now())
+  dueDate      DateTime        @default(now())
+  instructions String[]        @default([])
+  starterCode  String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  rubricCriteria RubricCriterion[]
+  submissions    ProjectSubmission[]
+  homeAssignment HomeProjectAssignment?
+
+  @@map("projects")
+}
+
+model RubricCriterion {
+  id          String  @id @default(uuid())
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  maxPoints   Int
+
+  @@map("rubric_criteria")
+}
+
+model ProjectSubmission {
+  attempt        Int @default(1)
+  isLate         Boolean @default(false)
+  id             String           @id @default(uuid())
+  projectId      String
+  project        Project          @relation(fields: [projectId], references: [id])
+  studentId      String
+  student        Student          @relation(fields: [studentId], references: [id])
+  schoolId       String
+  school         School           @relation(fields: [schoolId], references: [id])
+  grade          GradeLevel       @default(GRADE_10)
+  submissionDate DateTime         @default(now())
+  status         SubmissionStatus @default(SUBMITTED)
+  codeContent    String
+  liveDemoUrl    String?
+  notes          String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  review CodeReview?
+
+  @@unique([projectId,studentId,attempt])
+  @@map("project_submissions")
+}
+
+model CodeReview {
+  id                     String            @id @default(uuid())
+  submissionId           String            @unique
+  submission             ProjectSubmission @relation(fields: [submissionId], references: [id])
+  tutorId                String
+  tutor                  Tutor             @relation(fields: [tutorId], references: [id])
+  reviewDate             DateTime          @default(now())
+  status                 ReviewStatus
+  totalScore             Int
+  maxScore               Int
+  generalComments        String
+  improvementSuggestions String[]
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  criteriaScores CriteriaScore[]
+  inlineComments InlineComment[]
+
+  @@map("code_reviews")
+}
+
+model CriteriaScore {
+  id            String     @id @default(uuid())
+  reviewId      String
+  review        CodeReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  criterionName String
+  pointsAwarded Int
+  maxPoints     Int
+  comment       String     @default("")
+
+  @@map("criteria_scores")
+}
+
+model InlineComment {
+  id         String     @id @default(uuid())
+  reviewId   String
+  review     CodeReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  lineNumber Int
+  comment    String
+  suggestion String?
+
+  @@map("inline_comments")
+}
+
+model HomeProjectAssignment {
+  id                 String           @id @default(uuid())
+  studentId          String
+  student            Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId            String
+  class              Class            @relation(fields: [classId], references: [id])
+  projectId          String           @unique
+  project            Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title              String
+  deadline           DateTime
+  status             SubmissionStatus @default(IN_PROGRESS)
+  evaluationScore    Int?
+  evaluationFeedback String?
+  evaluatedAt        DateTime?
+  guideContent       String?          @default("Build a responsive webpage using semantic HTML and CSS.")
+  hints              String[]         @default(["Close all tags properly", "Use flexbox"])
+
+  @@map("home_project_assignments")
+}
+
+model FormLink {
+  id          String   @id @default(uuid())
+  title       String
+  category    String
+  url         String
+  description String?
+  createdAt   DateTime @default(now())
+
+  @@map("form_links")
+}
+
+model Notification {
+  receipts NotificationRead[]
+  id           String           @id @default(uuid())
+  targetRole   Role?
+  targetUserId String?
+  targetUser   User?            @relation(fields: [targetUserId], references: [id])
+  title        String
+  message      String
+  read         Boolean          @default(false)
+  type         NotificationType
+  actionUrl    String?
+  createdAt    DateTime         @default(now())
+
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+
+  @@map("activity_logs")
+}
+
+model SandboxDraft {
+ id String @id @default(uuid())
+ userId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ title String
+ html String @default("")
+ css String @default("")
+ js String @default("")
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([userId])
+ @@map("sandbox_drafts")
+}
+model Quiz {
+ id String @id @default(uuid())
+ tutorId String
+ tutor Tutor @relation(fields:[tutorId],references:[id])
+ schoolId String
+ school School @relation(fields:[schoolId],references:[id])
+ grade GradeLevel
+ title String
+ topic String
+ questions Json
+ published Boolean @default(false)
+ closed Boolean @default(false)
+ dueAt DateTime?
+ createdAt DateTime @default(now())
+ attempts QuizAttempt[]
+ @@index([schoolId,grade])
+ @@map("quizzes")
+}
+model QuizAttempt {
+ id String @id @default(uuid())
+ quizId String
+ quiz Quiz @relation(fields:[quizId],references:[id])
+ studentId String
+ student Student @relation(fields:[studentId],references:[id])
+ answers Int[]
+ score Int
+ total Int
+ submittedAt DateTime @default(now())
+ @@unique([quizId,studentId])
+ @@map("quiz_attempts")
+}
+model NotificationRead {
+ id String @id @default(uuid())
+ notificationId String
+ notification Notification @relation(fields:[notificationId],references:[id],onDelete:Cascade)
+ userId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ readAt DateTime @default(now())
+ @@unique([notificationId,userId])
+ @@map("notification_reads")
+}
+
+model LessonAccess {
+ id String @id @default(uuid())
+ lessonId String
+ lesson LessonSchedule @relation(fields:[lessonId],references:[id],onDelete:Cascade)
+ studentId String
+ student Student @relation(fields:[studentId],references:[id],onDelete:Restrict)
+ joinedAt DateTime?
+ failedAttempts Int @default(0)
+ lockedUntil DateTime?
+ @@unique([lessonId,studentId])
+ @@map("lesson_access")
+}
